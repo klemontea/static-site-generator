@@ -150,7 +150,10 @@ def write_file_content(target_path: pathlib.Path, content: str):
     f.write(content)
     f.close()
 
-def generate_page(from_path: pathlib.Path, template_path: pathlib.Path, dest_path: pathlib.Path):
+def generate_page(basepath: str, 
+                  from_path: pathlib.Path, 
+                  template_path: pathlib.Path, 
+                  dest_path: pathlib.Path):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     markdown_content = read_file_content(from_path)
@@ -159,13 +162,16 @@ def generate_page(from_path: pathlib.Path, template_path: pathlib.Path, dest_pat
     title = extract_title(markdown_content)
     template_content = template_content.replace("{{ Title }}", title)
     template_content = template_content.replace("{{ Content }}", markdown_htmlnode)
+    template_content = template_content.replace("href=\"/", f"href=\"{basepath}")
+    template_content = template_content.replace("src=\"/", f"src=\"{basepath}")
 
     dir = os.path.dirname(dest_path)
     if dir:
         os.makedirs(dir, exist_ok=True)
     write_file_content(dest_path, template_content)
 
-def generate_pages_recursive(dir_path_content: pathlib.Path, 
+def generate_pages_recursive(basepath: str,
+                             dir_path_content: pathlib.Path, 
                              template_path: pathlib.Path, 
                              dest_dir_path: pathlib.Path):
     
@@ -176,9 +182,10 @@ def generate_pages_recursive(dir_path_content: pathlib.Path,
 
         if os.path.isfile(source_path):
             generate_page(
+                basepath,
                 source_path, 
                 template_path, 
                 destination_path.with_suffix(".html")
                 )
         else:
-            generate_pages_recursive(source_path, template_path, destination_path)
+            generate_pages_recursive(basepath, source_path, template_path, destination_path)
